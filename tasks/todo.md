@@ -99,7 +99,7 @@ Standard verification for every task: `pnpm typecheck && pnpm lint && pnpm test`
 
 ## Phase 4 — Cases and guided generation
 
-- [ ] **T11: Case upload, validation, crop**
+- [x] **T11: Case upload, validation, crop**
   - `/admin/cases`: create case (property + start + optional end); validate format/min resolution/size; crop preview with adjustable 16:9 box; `sharp` crop stored as new asset.
   - Acceptance: invalid files rejected clearly; both frames 16:9; loading/empty/error states.
   - Verify: unit tests (validation, crop math); manual at desktop + mobile widths.
