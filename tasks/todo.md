@@ -120,7 +120,7 @@ Standard verification for every task: `pnpm typecheck && pnpm lint && pnpm test`
   - Files: `src/server/spec/{types,prefill}.ts`, case page components.
   - Size: S · Deps: T12
 
-- [ ] **T14: Prompt compiler + versioned templates**
+- [x] **T14: Prompt compiler + versioned templates**
   - `compilePrompt()` (pure) with fixed negatives per mode, folded into the prompt for models without negative field; seed v1 templates per model × mode; `/admin/templates` (list, new version, activate); "Avanzado" panel per target (admin edit = new version).
   - Acceptance: spec + analysis → expected prompt per model (snapshot tests); `antes_despues` never with wide camera moves.
   - Verify: unit tests; manual.

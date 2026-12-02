@@ -1,3 +1,4 @@
+import { seedDefaultTemplates } from "@/server/prompt/templates";
 import { DEFAULT_BRANDING } from "@/server/spec/types";
 import { db } from "./client";
 import { agency, settings } from "./schema";
@@ -11,6 +12,8 @@ export async function seed(database = db()) {
   }
   await database.insert(settings).values({ id: 1 }).onConflictDoNothing();
   console.log("seed: settings ok");
+  const templates = await seedDefaultTemplates(database);
+  console.log(`seed: ${templates} prompt templates added`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

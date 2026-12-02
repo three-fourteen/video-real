@@ -23,7 +23,7 @@ pnpm dev                     # http://localhost:3000
 | `pnpm lint` / `pnpm typecheck` / `pnpm test` | Quality checks |
 | `pnpm db:up` | Start local Postgres (Docker, port 5433) |
 | `pnpm db:generate` / `pnpm db:migrate` | Create / apply migrations |
-| `pnpm db:seed` | Pilot agency + settings (idempotent) |
+| `pnpm db:seed` | Pilot agency, settings and v1 prompt templates (idempotent) |
 | `pnpm db:studio` | Browse the DB |
 | `pnpm backup` | Dump DB + archive `data/` into `backups/` |
 

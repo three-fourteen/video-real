@@ -10,7 +10,11 @@ import { findAnalysis, parseStoredAnalysis } from "@/server/analysis/service";
 import { getCase } from "@/server/cases/service";
 import { getCaseSpecState } from "@/server/cases/spec";
 import { musicTrack } from "@/server/db/schema";
+import { getTarget, selectableTargets } from "@/server/providers/registry";
+import { compilePrompt } from "@/server/prompt/compile";
+import { getActiveTemplate } from "@/server/prompt/templates";
 import { db } from "@/server/db/client";
+import { AdvancedPanel, type TargetPrompt } from "./advanced-panel";
 import { AnalysisSection } from "./analysis-section";
 import { FramePanel } from "./frame-panel";
 import { SpecEditor } from "./spec-editor";
@@ -36,6 +40,18 @@ export default async function CasePage({ params }: PageProps<"/admin/cases/[id]"
     getCaseSpecState(db(), c, analysis),
     db().select({ id: musicTrack.id, title: musicTrack.title, mood: musicTrack.mood }).from(musicTrack).orderBy(musicTrack.title),
   ]);
+  const spec = specState.spec;
+  const targetPrompts: TargetPrompt[] = await Promise.all(
+    selectableTargets().map(async (modelKey) => {
+      const tpl = await getActiveTemplate(db(), modelKey, spec.mode);
+      return {
+        modelKey,
+        label: getTarget(modelKey).label,
+        mode: spec.mode,
+        compiled: tpl ? compilePrompt({ modelKey, template: tpl, spec, analysis, hasEnd: c.end !== null }) : null,
+      };
+    }),
+  );
 
   return (
     <>
@@ -87,6 +103,7 @@ export default async function CasePage({ params }: PageProps<"/admin/cases/[id]"
           context={specState.context}
           musicTracks={tracks}
         />
+        <AdvancedPanel targets={targetPrompts} />
       </section>
     </>
   );
