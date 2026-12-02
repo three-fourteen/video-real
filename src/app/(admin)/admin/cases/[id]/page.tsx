@@ -4,8 +4,12 @@ import { Info } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { formatDate } from "@/lib/media";
 import { requireAdmin } from "@/server/auth/admin";
+import { getAnalyzer } from "@/server/analysis";
+import { CLAUDE_VISION_MODEL } from "@/server/analysis/claude";
+import { findAnalysis, parseStoredAnalysis } from "@/server/analysis/service";
 import { getCase } from "@/server/cases/service";
 import { db } from "@/server/db/client";
+import { AnalysisSection } from "./analysis-section";
 import { FramePanel } from "./frame-panel";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -21,6 +25,10 @@ export default async function CasePage({ params }: PageProps<"/admin/cases/[id]"
   const { id } = await params;
   const c = UUID.test(id) ? await getCase(db(), id) : null;
   if (!c) notFound();
+
+  const analyzer = getAnalyzer();
+  const analysisRow = await findAnalysis(db(), c, analyzer?.model ?? CLAUDE_VISION_MODEL);
+  const analysis = analysisRow ? parseStoredAnalysis(analysisRow) : null;
 
   return (
     <>
@@ -47,14 +55,18 @@ export default async function CasePage({ params }: PageProps<"/admin/cases/[id]"
         </div>
       </section>
 
-      <section aria-labelledby="analysis-heading" className="mt-10 space-y-2">
+      <section aria-labelledby="analysis-heading" className="mt-10 space-y-4">
         <h2 id="analysis-heading" className="text-lg font-semibold tracking-tight">
-          Análisis y opciones del vídeo
+          Análisis de imágenes
         </h2>
-        <p className="rounded-lg border border-dashed border-border bg-surface p-4 text-sm text-muted">
-          El análisis con IA de las imágenes y las opciones del vídeo aparecerán aquí cuando se configure la clave de
-          Anthropic.
-        </p>
+        <AnalysisSection
+          propertyId={c.id}
+          analysis={analysis}
+          model={analysis ? analysisRow!.model : null}
+          configured={analyzer !== null}
+          hasEnd={c.end !== null}
+          declaredKinds={{ start: c.start?.crop.kind ?? null, end: c.end?.crop.kind ?? null }}
+        />
       </section>
     </>
   );

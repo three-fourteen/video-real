@@ -106,7 +106,7 @@ Standard verification for every task: `pnpm typecheck && pnpm lint && pnpm test`
   - Files: `src/server/assets/{validate,crop}.ts`, `src/app/(admin)/admin/cases/*`, components.
   - Size: M · Deps: T3, T4
 
-- [ ] **T12: Image analysis with Claude**
+- [x] **T12: Image analysis with Claude** _(code + tests done; manual real-pair check pending ANTHROPIC_API_KEY)_
   - `VisionAnalyzer` + Claude adapter; `ImageAnalysis` Zod schema; cache by `asset_pair_hash`; one retry on invalid JSON; shown on case page.
   - Acceptance: same pair hits cache; invalid output fails visibly; tests use a fake analyzer.
   - Verify: unit tests; manual analysis of 1 real pair (<$0.10).
