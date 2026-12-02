@@ -16,10 +16,12 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file=.env.local src/server/db/seed.ts",
     "backup": "bash scripts/backup.sh",
-    "worker": "node scripts/not-yet.mjs worker T7",
+    "worker": "tsx --env-file=.env.local src/worker/index.ts",
     "tunnel": "node scripts/not-yet.mjs tunnel T22",
     "rating": "node scripts/not-yet.mjs rating T22",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "mock-job": "tsx --env-file=.env.local scripts/mock-job.ts",
+    "preview-overlay": "tsx scripts/preview-overlay.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
@@ -29,6 +31,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

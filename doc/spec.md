@@ -154,7 +154,7 @@ States required on every screen: loading (skeleton), empty, error with retry, an
 - `cloudflared` (Homebrew) for the rater tunnel
 - `@fal-ai/client`; Higgsfield via REST (`fetch`) or `@higgsfield/client` if it fits
 - `@anthropic-ai/sdk` (model chosen at implementation; current Sonnet-class with vision)
-- ffmpeg (Homebrew) for postprocess
+- ffmpeg (Homebrew) for postprocess. Homebrew's build has no `drawtext`, so the label is rendered to PNG with `sharp` and overlaid.
 - Vitest (unit/integration), Playwright (one smoke e2e for the rating flow)
 
 ## Commands

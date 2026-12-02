@@ -5,7 +5,7 @@ Spec: `doc/spec.md` · Plan: `tasks/plan.md` · Tasks: `tasks/todo.md`.
 
 ## Setup
 
-Requirements: Node 22+, pnpm, Docker.
+Requirements: Node 22+, pnpm, Docker, ffmpeg (`brew install ffmpeg`).
 
 ```bash
 pnpm install
@@ -27,5 +27,17 @@ pnpm dev                     # http://localhost:3000
 | `pnpm db:studio` | Browse the DB |
 | `pnpm backup` | Dump DB + archive `data/` into `backups/` |
 
+| `pnpm worker` | Background loop: polls providers, saves videos, adds overlays |
+| `pnpm mock-job [--fail]` | Creates a free mock job to watch the worker process it |
+| `pnpm preview-overlay` | Renders logo + label on a sample clip → `data/preview/` |
+
 `pnpm test` needs Docker running: it recreates a `video_real_test` database.
-More commands (`worker`, `tunnel`, `rating`) arrive with their tasks.
+More commands (`tunnel`, `rating`) arrive with their tasks.
+
+## How a job runs
+
+1. The app creates the `video_job` row, uploads inputs and submits to the provider.
+2. `pnpm worker` polls pending jobs, downloads the finished video to `data/jobs/<id>/raw.mp4`.
+3. The worker adds the logo and the "Recreación virtual" label with ffmpeg → `final.mp4`.
+
+Stopping or restarting the worker at any point is safe.

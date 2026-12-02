@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
@@ -18,7 +19,7 @@ export function createLocalStorage(rootDir: string): Storage {
   async function writeAtomic(key: string, source: Readable): Promise<StoredObject> {
     const full = resolve(key);
     await mkdir(path.dirname(full), { recursive: true });
-    const tmp = `${full}.${process.pid}.${Date.now()}.tmp`;
+    const tmp = `${full}.${randomUUID()}.tmp`;
     try {
       await pipeline(source, createWriteStream(tmp));
       await rename(tmp, full);

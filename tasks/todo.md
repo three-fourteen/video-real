@@ -43,28 +43,28 @@ Standard verification for every task: `pnpm typecheck && pnpm lint && pnpm test`
 
 ## Phase 2 — Pipeline on mock (no money)
 
-- [ ] **T5: Model registry, duration mapping, cost estimate**
+- [x] **T5: Model registry, duration mapping, cost estimate**
   - `MODEL_TARGETS` (veo31-fast, kling40, seedance25, wan27, mock) with capabilities, durations, pricing, optional `altPricing`; `mapDuration()`; `estimateCost()`.
   - Acceptance: 10 s on Veo → 8 flagged `durationMapped`; 10×4×8 s ≈ $37.50 with registry prices.
   - Verify: unit tests.
   - Files: `src/server/providers/{registry,duration}.ts`, `src/server/eval/estimate.ts`, tests.
   - Size: S · Deps: T1
 
-- [ ] **T6: VideoProvider interface, mock provider, submit service**
+- [x] **T6: VideoProvider interface, mock provider, submit service**
   - Interface (`prepareInputs`, `submit`, `getStatus`, `fetchResult`); mock provider (fixture clip after a delay, can simulate failure); `submitJob()` creates `video_job` with full spec/prompt/params and `provider_request_id`.
   - Acceptance: mock submit creates a `queued` job with all reproducibility fields.
   - Verify: integration test against a test DB.
   - Files: `src/server/providers/types.ts`, `src/server/providers/mock/*`, `src/server/jobs/submit.ts`, test.
   - Size: M · Deps: T2, T3, T5
 
-- [ ] **T7: Worker — polling + idempotent finalize**
+- [x] **T7: Worker — polling + idempotent finalize**
   - `pnpm worker` loop (~10 s): poll pending jobs per provider, update status, `finalizeJob()` downloads raw output to `data/`, records cost/latency/duration with guarded transitions; graceful shutdown; picks up in-flight jobs after restart.
   - Acceptance: mock job completes; killing and restarting the worker mid-job still finalizes exactly once; failures stored with error.
   - Verify: integration tests (normal, restart, two workers racing, failure).
   - Files: `src/worker/index.ts`, `src/server/jobs/{poll,finalize}.ts`, tests.
   - Size: M · Deps: T6
 
-- [ ] **T8: Postprocess with ffmpeg (logo + "Recreación virtual")**
+- [x] **T8: Postprocess with ffmpeg (logo + "Recreación virtual")**
   - `PostProcessor` interface + ffmpeg adapter run by the worker after finalize: overlay logo and label per agency `branding`; writes `output_path`, sets `done`.
   - Acceptance: fixture 8 s clip → output with same duration/size and visible overlays; label text and position from `branding`.
   - Verify: ffprobe-based test; manual look at output.
@@ -72,7 +72,7 @@ Standard verification for every task: `pnpm typecheck && pnpm lint && pnpm test`
   - Size: M · Deps: T7
 
 ### ✅ Checkpoint B — Pipeline
-- [ ] Mock job runs end-to-end (submit → worker → overlay) and survives restarts. Review with you.
+- [x] Mock job runs end-to-end (submit → worker → overlay) and survives restarts. Review with you.
 
 ---
 
