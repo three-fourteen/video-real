@@ -8,9 +8,12 @@ import { getAnalyzer } from "@/server/analysis";
 import { CLAUDE_VISION_MODEL } from "@/server/analysis/claude";
 import { findAnalysis, parseStoredAnalysis } from "@/server/analysis/service";
 import { getCase } from "@/server/cases/service";
+import { getCaseSpecState } from "@/server/cases/spec";
+import { musicTrack } from "@/server/db/schema";
 import { db } from "@/server/db/client";
 import { AnalysisSection } from "./analysis-section";
 import { FramePanel } from "./frame-panel";
+import { SpecEditor } from "./spec-editor";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -29,6 +32,10 @@ export default async function CasePage({ params }: PageProps<"/admin/cases/[id]"
   const analyzer = getAnalyzer();
   const analysisRow = await findAnalysis(db(), c, analyzer?.model ?? CLAUDE_VISION_MODEL);
   const analysis = analysisRow ? parseStoredAnalysis(analysisRow) : null;
+  const [specState, tracks] = await Promise.all([
+    getCaseSpecState(db(), c, analysis),
+    db().select({ id: musicTrack.id, title: musicTrack.title, mood: musicTrack.mood }).from(musicTrack).orderBy(musicTrack.title),
+  ]);
 
   return (
     <>
@@ -66,6 +73,19 @@ export default async function CasePage({ params }: PageProps<"/admin/cases/[id]"
           configured={analyzer !== null}
           hasEnd={c.end !== null}
           declaredKinds={{ start: c.start?.crop.kind ?? null, end: c.end?.crop.kind ?? null }}
+        />
+      </section>
+
+      <section aria-labelledby="spec-heading" className="mt-10 space-y-4">
+        <h2 id="spec-heading" className="text-lg font-semibold tracking-tight">
+          Opciones del vídeo
+        </h2>
+        <SpecEditor
+          propertyId={c.id}
+          initial={specState.spec}
+          isCustom={specState.isCustom}
+          context={specState.context}
+          musicTracks={tracks}
         />
       </section>
     </>

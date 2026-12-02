@@ -113,7 +113,7 @@ Standard verification for every task: `pnpm typecheck && pnpm lint && pnpm test`
   - Files: `src/server/analysis/*`, case page section.
   - Size: M · Deps: T11
 
-- [ ] **T13: Prefill rules + VideoSpec editor**
+- [x] **T13: Prefill rules + VideoSpec editor**
   - `prefillSpec(analysis, agency)` per brief rules; spec editor with warnings (different POV → crossfade/wipe proposal) and `virtualLabel` locked when a render is present.
   - Acceptance: every brief rule covered by tests; warnings visible before generation.
   - Verify: unit tests; manual.

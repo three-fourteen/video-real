@@ -58,6 +58,8 @@ export const property = pgTable("property", {
   endAssetId: uuid("end_asset_id").references((): AnyPgColumn => asset.id, {
     onDelete: "set null",
   }),
+  /** Admin-edited VideoSpec; null = use the prefill from the current analysis. */
+  spec: jsonb("spec").$type<VideoSpec>(),
   createdAt: createdAt(),
 });
 

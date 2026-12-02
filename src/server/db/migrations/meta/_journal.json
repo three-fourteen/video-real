@@ -8,6 +8,13 @@
       "when": 1796212144100,
       "tag": "0000_optimal_lyja",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796216272536,
+      "tag": "0001_wide_kronos",
+      "breakpoints": true
     }
   ]
 }
