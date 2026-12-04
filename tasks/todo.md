@@ -78,16 +78,16 @@ Standard verification for every task: `pnpm typecheck && pnpm lint && pnpm test`
 
 ## Phase 3 — Real providers
 
-- [ ] **T9: fal adapter (Veo 3.1 Fast) + fal storage upload** 💰
-  - Done (code + unit tests, schema + price checked via fal). Real job pending your OK.
+- [x] **T9: fal adapter (Veo 3.1 Fast) + fal storage upload** 💰
+  - Done. Real 4 s job 2026-12-04: completed in 56 s, $0.60 (estimate; fal returns no per-request cost).
   - Check current fal docs/schema; `prepareInputs` uploads cropped images to fal storage (URL cached per asset); map params (first+last frame, duration, audio off, aspect); queue status/result + cost parsing; fixtures.
   - Acceptance: unit tests for mapping/parsing; **after your OK**, one real job (~$1.20) completes with real cost stored.
   - Verify: tests; manual real job.
   - Files: `src/server/providers/fal/*`, fixtures, tests.
   - Size: M · Deps: T7
 
-- [ ] **T10: Higgsfield adapter (Kling 3.0 Pro, Seedance 2.5, Wan 2.7)** 💰
-  - Done (code + unit tests); Kling 4.0 isn't on Higgsfield → Kling 3.0 Pro. Prices from `/estimate` rate text (it returns text, not a number). Real jobs pending your OK.
+- [x] **T10: Higgsfield adapter (Kling 3.0 Pro, Seedance 2.5, Wan 2.7)** 💰
+  - Done; Kling 4.0 isn't on Higgsfield → Kling 3.0 Pro. Prices from `/estimate` rate text (it returns text, not a number). Real 4 s jobs 2026-12-04: Kling 193 s/$0.38, Seedance 226 s/$1.06, Wan 99 s/$0.30 (estimates; compare with the Higgsfield dashboard). Higgsfield accepted fal-hosted input URLs.
   - Verify per-model fields (end frame, negative prompt, seed, audio), that fal storage URLs are accepted as inputs, auth (key id + secret), `Idempotency-Key`, status polling, `/estimate`; update registry capabilities.
   - Acceptance: unit tests per model; **after your OK**, one real job per model (~$2.55) completes with cost stored; registry prices refreshed from `/estimate`.
   - Verify: tests; manual real jobs.
@@ -95,7 +95,7 @@ Standard verification for every task: `pnpm typecheck && pnpm lint && pnpm test`
   - Size: M · Deps: T9 (fal storage upload)
 
 ### ✅ Checkpoint C — Providers
-- [ ] 4 real clips generated and overlaid; real vs estimated cost compared. Review with you.
+- [ ] 4 real clips generated and overlaid ✅ (case f0b482da, `pnpm run-case`); real vs estimated cost: check provider dashboards. Review with you.
 
 ---
 

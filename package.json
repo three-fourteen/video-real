@@ -21,6 +21,7 @@
     "rating": "node scripts/not-yet.mjs rating T22",
     "db:studio": "drizzle-kit studio",
     "mock-job": "tsx --env-file=.env.local scripts/mock-job.ts",
+    "run-case": "tsx --env-file=.env.local scripts/run-case.ts",
     "preview-overlay": "tsx scripts/preview-overlay.ts"
   },
   "dependencies": {

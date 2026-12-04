@@ -50,6 +50,15 @@ describe("submitJob", () => {
     expect(job.nextPollAt!.getTime()).toBe(now().getTime() + 2000);
   });
 
+  it("lets a test run request its own clip length, mapped to the model", async () => {
+    const c = await createCase(db);
+    const job = await submitJob(
+      { db, providers: { mock: createMockProvider() }, now },
+      { propertyId: c.property.id, startAssetId: c.start.id, spec: SPEC, compiledPrompt: "p", modelKey: "mock", durationS: 4 },
+    );
+    expect(job).toMatchObject({ durationRequestedS: 4, durationTargetS: 4 });
+  });
+
   it("is idempotent for the same key", async () => {
     const c = await createCase(db);
     const deps = { db, providers: { mock: createMockProvider() }, now };

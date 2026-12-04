@@ -21,6 +21,8 @@ export type SubmitJobInput = {
   negativePrompt?: string | null;
   modelKey: ModelKey;
   seed?: number | null;
+  /** Clip length to request instead of `spec.durationS` (short test runs). */
+  durationS?: number;
   /** Reuse to make a retried submit a no-op. Defaults to a fresh UUID. */
   idempotencyKey?: string;
 };
@@ -41,7 +43,7 @@ export async function submitJob(deps: SubmitDeps, input: SubmitJobInput): Promis
   const provider = providers[target.provider];
   if (!provider) throw new Error(`Provider "${target.provider}" is not configured`);
 
-  const duration = mapDuration(input.spec.durationS, target.durations);
+  const duration = mapDuration(input.durationS ?? input.spec.durationS, target.durations);
   const endAssetId = input.endAssetId ?? null;
   const useEndFrame = endAssetId !== null && target.supportsEndFrame;
   const seed = target.supportsSeed ? (input.seed ?? null) : null;
