@@ -1,26 +1,26 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`compilePrompt — snapshots per model > kling40 · antes_despues 1`] = `
+exports[`compilePrompt — snapshots per model > kling30 · antes_despues 1`] = `
 {
   "firstFrameOnly": false,
-  "negativePrompt": "people, animals, warped or bending walls, warped floor, added doors or windows, text, watermarks, flicker",
-  "prompt": "Living room, real-estate interior, soft natural daylight. The camera stays completely still on a tripod. The room gradually and seamlessly transforms into the final frame, as if renovated and staged in place. Keep the large window and oak floor exactly as they are. Walls, windows and floor stay fixed.",
+  "negativePrompt": null,
+  "prompt": "Living room, real-estate interior, soft natural daylight. The camera stays completely still on a tripod. The room gradually and seamlessly transforms into the final frame, as if renovated and staged in place. Keep the large window and oak floor exactly as they are. Walls, windows and floor stay fixed. Avoid: people, animals, warped or bending walls, warped floor, added doors or windows, text, watermarks, flicker.",
 }
 `;
 
-exports[`compilePrompt — snapshots per model > kling40 · recorrido 1`] = `
+exports[`compilePrompt — snapshots per model > kling30 · recorrido 1`] = `
 {
   "firstFrameOnly": false,
-  "negativePrompt": "people, animals, warped or bending walls, warped floor, added doors or windows, text, watermarks, flicker, furniture appearing, disappearing or changing",
-  "prompt": "Living room, real-estate interior, soft natural daylight. The camera performs a very slow, smooth dolly-in. Everything in the room stays exactly as it is; only the camera moves. Keep the large window and oak floor exactly as they are. Stable geometry, realistic scale.",
+  "negativePrompt": null,
+  "prompt": "Living room, real-estate interior, soft natural daylight. The camera performs a very slow, smooth dolly-in. Everything in the room stays exactly as it is; only the camera moves. Keep the large window and oak floor exactly as they are. Stable geometry, realistic scale. Avoid: people, animals, warped or bending walls, warped floor, added doors or windows, text, watermarks, flicker, furniture appearing, disappearing or changing.",
 }
 `;
 
-exports[`compilePrompt — snapshots per model > kling40 · todo_virtual 1`] = `
+exports[`compilePrompt — snapshots per model > kling30 · todo_virtual 1`] = `
 {
   "firstFrameOnly": false,
-  "negativePrompt": "people, animals, warped or bending walls, warped floor, added doors or windows, text, watermarks, flicker, furniture appearing, disappearing or changing",
-  "prompt": "Living room, newly designed interior, photorealistic, soft natural daylight. The camera stays completely still on a tripod. Photorealistic interior visualisation; everything stays consistent from frame to frame. Keep the large window and oak floor exactly as they are. Stable geometry.",
+  "negativePrompt": null,
+  "prompt": "Living room, newly designed interior, photorealistic, soft natural daylight. The camera stays completely still on a tripod. Photorealistic interior visualisation; everything stays consistent from frame to frame. Keep the large window and oak floor exactly as they are. Stable geometry. Avoid: people, animals, warped or bending walls, warped floor, added doors or windows, text, watermarks, flicker, furniture appearing, disappearing or changing.",
 }
 `;
 
@@ -98,9 +98,9 @@ exports[`compilePrompt — snapshots per model > veo31-fast · todo_virtual 1`] 
 
 exports[`compilePrompt — snapshots per model > wan27 · antes_despues 1`] = `
 {
-  "firstFrameOnly": true,
+  "firstFrameOnly": false,
   "negativePrompt": "people, animals, warped or bending walls, warped floor, added doors or windows, text, watermarks, flicker",
-  "prompt": "Real-estate video, living room, soft natural daylight. The camera stays completely still on a tripod. The room gradually and seamlessly transforms into a renovated, tastefully staged version of itself. Keep the large window and oak floor exactly as they are. Same walls, windows and floor throughout.",
+  "prompt": "Real-estate video, living room, soft natural daylight. The camera stays completely still on a tripod. The room gradually and seamlessly transforms into the final frame, as if renovated and staged in place. Keep the large window and oak floor exactly as they are. Same walls, windows and floor throughout.",
 }
 `;
 

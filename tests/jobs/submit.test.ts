@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { asset, videoJob } from "@/server/db/schema";
 import { submitJob } from "@/server/jobs/submit";
 import { createMockProvider } from "@/server/providers/mock";
+import { patchTarget } from "@/server/providers/testing";
 import type { VideoProvider } from "@/server/providers/types";
 import { closeTestDb, getTestDb, resetDb } from "../helpers/db";
 import { SPEC, createCase } from "../helpers/fixtures";
@@ -68,7 +69,7 @@ describe("submitJob", () => {
 
   it("flags first_frame_only and drops seed when the model can't use them", async () => {
     const c = await createCase(db);
-    // wan27 has no end-frame support in the registry; use a stub provider for it.
+    // Every real target takes an end frame now; patch wan27 to test the fallback.
     const stub: VideoProvider = {
       ...createMockProvider(),
       id: "higgsfield",
@@ -87,7 +88,8 @@ describe("submitJob", () => {
     );
     expect(job.seed).toBeNull(); // Seedance has no seed
     expect(job.firstFrameOnly).toBe(false);
-    expect(job.costUsd).toBeCloseTo(0.9416, 4); // 8 s × $0.1177 estimate
+    expect(job.costUsd).toBeCloseTo(2.1176, 4); // 8 s × $0.2647 estimate (720p)
+    const restore = patchTarget("wan27", { supportsEndFrame: false });
     const wan = await submitJob(
       { db, providers: { higgsfield: stub }, now },
       {
@@ -98,7 +100,7 @@ describe("submitJob", () => {
         compiledPrompt: "p",
         modelKey: "wan27",
       },
-    );
+    ).finally(restore);
     expect(wan.firstFrameOnly).toBe(true);
     expect(wan.params).toMatchObject({ end_image_url: null });
   });

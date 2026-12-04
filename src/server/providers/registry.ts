@@ -1,7 +1,8 @@
 /**
  * Video model targets for the eval. One entry per (provider, model).
- * Fields marked `verified: false` come from marketing pages or estimates and
- * are confirmed against provider docs when the adapter is built (T9/T10).
+ * Capabilities and prices were checked on 2026-12-04: fal via its model
+ * schema and pricing API, Higgsfield via its docs and the `/estimate` rate text.
+ * `verified: true` means checked against the provider, not yet against a bill.
  */
 export type ProviderId = "fal" | "higgsfield" | "mock";
 
@@ -18,7 +19,9 @@ export type ModelTarget = {
   supportsNegativePrompt: boolean;
   supportsSeed: boolean;
   /** How to turn audio off; `off` is the value sent for "no audio". */
-  audio: { param: string; off: boolean } | null;
+  audio: { param: string; off: boolean | string } | null;
+  /** Output resolution sent as `resolution`; null when the model has no such field. */
+  resolution: string | null;
   pricing: Pricing;
   /** Cheapest known price for the same model elsewhere (results table only). */
   altPricing?: { provider: string; usdPerSecond: number; note?: string };
@@ -37,45 +40,53 @@ export const MODEL_TARGETS = {
     supportsNegativePrompt: true,
     supportsSeed: true,
     audio: { param: "generate_audio", off: false },
+    resolution: "720p",
+    // fal pricing API: one rate; not split by audio on/off.
     pricing: { kind: "per_second", usd: 0.15 },
     altPricing: { provider: "google", usdPerSecond: 0.08, note: "Gemini API, 720p, sin audio" },
-    verified: false,
+    verified: true,
   },
-  kling40: {
+  kling30: {
+    // Higgsfield has no Kling 4.0 (Dec 2026); 3.0 Pro is its newest Kling i2v.
     provider: "higgsfield",
-    endpoint: "kling/v4.0/image-to-video",
-    label: "Kling 4.0",
-    durations: [5, 8, 10],
+    endpoint: "kling-video/v3.0/pro/image-to-video",
+    label: "Kling 3.0 Pro",
+    durations: [3, 4, 5, 6, 8, 10, 12, 15],
     supportsEndFrame: true,
-    supportsNegativePrompt: true,
+    supportsNegativePrompt: false,
     supportsSeed: false,
-    audio: null,
-    pricing: { kind: "per_second", usd: 0.126 },
-    verified: false,
+    audio: { param: "sound", off: "off" },
+    resolution: null, // always 1080p
+    pricing: { kind: "per_second", usd: 0.0962 }, // sound off
+    altPricing: { provider: "higgsfield", usdPerSecond: 0.0714, note: "Kling 3.0 Standard, 720p" },
+    verified: true,
   },
   seedance25: {
     provider: "higgsfield",
     endpoint: "bytedance/seedance-2.5/image-to-video",
     label: "Seedance 2.5",
-    durations: [4, 5, 6, 8, 10],
+    durations: [4, 5, 6, 8, 10, 12, 15],
     supportsEndFrame: true,
     supportsNegativePrompt: false,
     supportsSeed: false,
     audio: { param: "generate_audio", off: false },
-    pricing: { kind: "per_second", usd: 0.1177 },
-    verified: false,
+    resolution: "720p",
+    pricing: { kind: "per_second", usd: 0.2647 },
+    altPricing: { provider: "higgsfield", usdPerSecond: 0.1177, note: "480p" },
+    verified: true,
   },
   wan27: {
     provider: "higgsfield",
     endpoint: "wan/v2.7/image-to-video",
     label: "Wan 2.7",
-    durations: [5, 8, 10],
-    supportsEndFrame: false,
+    durations: [2, 3, 4, 5, 6, 8, 10, 12, 15],
+    supportsEndFrame: true,
     supportsNegativePrompt: true,
     supportsSeed: true,
-    audio: null,
+    audio: null, // no toggle; only an optional driving audio_url
+    resolution: "720p",
     pricing: { kind: "per_second", usd: 0.075 },
-    verified: false,
+    verified: true,
   },
   mock: {
     provider: "mock",
@@ -86,6 +97,7 @@ export const MODEL_TARGETS = {
     supportsNegativePrompt: true,
     supportsSeed: true,
     audio: null,
+    resolution: null,
     pricing: { kind: "per_second", usd: 0 },
     verified: true,
     internal: true,

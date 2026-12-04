@@ -3,7 +3,7 @@ import { estimateCost } from "@/server/eval/estimate";
 import { mapDuration } from "./duration";
 import { MODEL_KEYS, MODEL_TARGETS, getTarget, isModelKey, selectableTargets } from "./registry";
 
-const EVAL_TARGETS = ["veo31-fast", "kling40", "seedance25", "wan27"] as const;
+const EVAL_TARGETS = ["veo31-fast", "kling30", "seedance25", "wan27"] as const;
 
 describe("registry", () => {
   it("has ascending, non-empty durations and non-negative prices", () => {
@@ -46,14 +46,14 @@ describe("mapDuration", () => {
 });
 
 describe("estimateCost", () => {
-  it("full eval: 10 cases × 4 targets × 8 s ≈ $37.50", () => {
+  it("full eval: 10 cases × 4 targets × 8 s ≈ $46.87", () => {
     const e = estimateCost(EVAL_TARGETS, 10, 8);
     expect(e.clips).toBe(40);
-    expect(e.totalUsd).toBeCloseTo(37.47, 1);
+    expect(e.totalUsd).toBeCloseTo(46.87, 1);
   });
 
-  it("smoke test: 2 cases ≈ $7.50", () => {
-    expect(estimateCost(EVAL_TARGETS, 2, 8).totalUsd).toBeCloseTo(7.49, 1);
+  it("smoke test: 2 cases ≈ $9.37", () => {
+    expect(estimateCost(EVAL_TARGETS, 2, 8).totalUsd).toBeCloseTo(9.37, 1);
   });
 
   it("reports per-target mapped durations", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ImageAnalysis } from "@/server/analysis/types";
 import { MODEL_KEYS } from "@/server/providers/registry";
+import { patchTarget } from "@/server/providers/testing";
 import type { VideoSpec } from "@/server/spec/types";
 import { compilePrompt, safeCamera } from "./compile";
 import { DEFAULT_TEMPLATES } from "./defaults";
@@ -79,7 +80,7 @@ describe("compilePrompt — rules", () => {
 
   it("keeps negatives separate when the model supports them, adding template extras without duplicates", () => {
     const out = compilePrompt({
-      modelKey: "kling40",
+      modelKey: "wan27",
       template: { version: 2, template: "{{room}}.", negativePrompt: "people, blur" },
       spec: spec(),
       analysis,
@@ -97,7 +98,13 @@ describe("compilePrompt — rules", () => {
   });
 
   it("describes the transformation in text when the model has no end frame", () => {
-    const out = compilePrompt({ modelKey: "wan27", template: tpl("wan27", "antes_despues"), spec: spec(), analysis, hasEnd: true });
+    const restore = patchTarget("wan27", { supportsEndFrame: false });
+    let out;
+    try {
+      out = compilePrompt({ modelKey: "wan27", template: tpl("wan27", "antes_despues"), spec: spec(), analysis, hasEnd: true });
+    } finally {
+      restore();
+    }
     expect(out.firstFrameOnly).toBe(true);
     expect(out.prompt).toMatch(/renovated, tastefully staged version of itself\. Keep the large window and oak floor exactly/);
     expect(out.adjustments.join()).toMatch(/no admite imagen final/);

@@ -60,16 +60,22 @@ Build order: `data`, `storage` → `auth`, `assets` → `providers`, `jobs` (1 m
 
 ## Model targets (initial eval)
 
-Verify IDs, params and prices against provider docs at implementation time (`/estimate` on Higgsfield, pricing API on fal).
+Verified 2026-12-04 against provider docs (fal model schema + pricing API; Higgsfield docs + `/estimate` rate text). Prices are list rates, not yet checked against a bill.
 
-| Key | Provider | Endpoint (to verify) | First+last frame | Neg. prompt | Seed | ~8 s cost |
-|---|---|---|---|---|---|---|
-| `veo31-fast` | fal | `fal-ai/veo3.1/fast/first-last-frame-to-video` | yes | verify | verify | $1.20 |
-| `kling40` | Higgsfield | Kling 4.0 i2v (verify end-frame field) | marketing says yes | verify | verify | ~$1.01 |
-| `seedance25` | Higgsfield | `bytedance/seedance-2.5/image-to-video` | yes (`end_image_url`) | **no** | **no** | ~$0.94 |
-| `wan27` | Higgsfield | Wan 2.7 i2v (verify) | verify | brief says yes | verify | ~$0.60 |
+| Key | Provider | Endpoint | Last frame | Neg. prompt | Seed | Audio off | Res. | ~8 s cost |
+|---|---|---|---|---|---|---|---|---|
+| `veo31-fast` | fal | `fal-ai/veo3.1/fast/first-last-frame-to-video` (falls back to `…/image-to-video` without an end frame) | `last_frame_url` | yes | yes | `generate_audio: false` | 720p | $1.20 |
+| `kling30` | Higgsfield | `kling-video/v3.0/pro/image-to-video` | `last_image_url` | **no** | **no** | `sound: "off"` | 1080p (fixed) | $0.77 |
+| `seedance25` | Higgsfield | `bytedance/seedance-2.5/image-to-video` | `end_image_url` | **no** | **no** | `generate_audio: false` | 720p | $2.12 |
+| `wan27` | Higgsfield | `wan/v2.7/image-to-video` | `end_image_url` | yes | yes (1–2147483646) | no audio toggle | 720p | $0.60 |
 
-Estimated full eval (10 cases × 4 targets × 8 s): **~$37.50**; minimum useful (smoke 2 cases + 6-case eval): **~$30**.
+- **Kling 4.0 is not on Higgsfield** (Dec 2026); Kling 3.0 Pro is its newest Kling image-to-video, so the eval uses it. Kling 3.0 Standard (720p) is $0.0714/s.
+- **Seedance 2.5 at 720p is $0.2647/s**; the earlier $0.1177/s figure is its 480p rate. The eval runs every model at 720p where it can be chosen.
+- Higgsfield durations are integers (Kling 3–15 s, Seedance 4–30 s, Wan 2–15 s); fal Veo takes "4s" | "6s" | "8s". None of the Higgsfield models take an aspect ratio: they follow the input image, which is already cropped to 16:9.
+- Neither provider returns a per-request cost, so job cost = registry rate × clip length, flagged as an estimate.
+- Inputs: each adapter uploads to its own storage (fal storage; Higgsfield `POST /files/generate-upload-url` + presigned PUT) and caches the public URL on the asset. Higgsfield accepts any public HTTPS URL, so a cached fal URL is reused.
+
+Estimated full eval (10 cases × 4 targets × 8 s): **~$46.90** ($4.69 per case); smoke (2 cases): **~$9.40**; minimum useful (smoke + 6-case eval): **~$37.50**.
 
 **Veo via Google direct (not in V1).** The Gemini / Google Cloud API prices Veo 3.1 Fast without audio at ~$0.08/s (720p) / $0.10/s (1080p) vs $0.15/s on fal, i.e. ~$0.64–0.80 per 8 s clip instead of $1.20 (verify the Gemini API silent rate on the live pricing page). The model is identical, so the eval runs Veo on fal and its quality scores carry over. The registry stores an optional `altPricing` per target (e.g. `{ provider: 'google', usdPerSecond: 0.08 }`) so the results table can show each model's **best available price** next to the price actually paid.
 
@@ -87,7 +93,7 @@ export const MODEL_TARGETS = {
     supportsNegativePrompt: false,      // compiler folds negatives into the prompt
     supportsSeed: false,                // marked "not reproducible" in results
     audio: { param: 'generate_audio', off: false },
-    pricing: { kind: 'per_second', usd: 0.1177 }, // refreshed from provider when possible
+    pricing: { kind: 'per_second', usd: 0.2647 }, // 720p list rate from /estimate
   },
   // ...
 } as const satisfies Record<string, ModelTarget>
@@ -277,8 +283,8 @@ export function compilePrompt(input: CompileInput): CompiledPrompt {
 ## Open Questions
 
 1. **Higgsfield commercial-use terms** — not stated in the pages reviewed; you need to confirm before production use.
-2. **Higgsfield field names** for Kling 4.0 and Wan 2.7 end frame / negative prompt / seed — verify in their docs during the providers task.
+2. ~~Higgsfield field names~~ — resolved 2026-12-04 (see Model targets). Kling 4.0 isn't offered; using Kling 3.0 Pro.
 3. **Veo 3.1 Fast price with audio off** on fal — confirm with the first real test job.
 4. **Rater identity**: assumed a name per link is enough (no grouping by office).
-5. **Higgsfield inputs**: confirm it accepts fal storage URLs as `image_url` (verify in the providers task; otherwise use Higgsfield's own upload if it has one).
+5. **Higgsfield inputs**: docs say any public HTTPS URL works and it has its own upload endpoint (used when no cached URL exists). Confirm fal URLs work on the first real job.
 6. **Dataset**: confirm 6–15 pilot cases and the agency logo (PNG with transparency) will be available at milestone 4.

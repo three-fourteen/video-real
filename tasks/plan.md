@@ -36,7 +36,7 @@ scaffold+docker ─┬─ db schema ─┬─ auth
 1. **Foundation** (T1–T4): scaffold + Docker Postgres, DB schema, local storage + media route, admin auth.
 2. **Pipeline on mock** (T5–T8): registry/estimate, provider interface + mock, worker + finalize, ffmpeg postprocess. No money.
 3. **Real providers** (T9–T10): fal (incl. fal storage upload), Higgsfield. One real job per model **after your OK** (~$3.75).
-4. **Cases + guided generation** (T11–T15): upload/crop, Claude analysis, prefill, compiler + templates, single generation from a case → **smoke test** (~$7.50, your OK).
+4. **Cases + guided generation** (T11–T15): upload/crop, Claude analysis, prefill, compiler + templates, single generation from a case → **smoke test** (~$9.40, your OK).
 5. **Eval** (T16–T23): caps, launch, progress, raters, blind rating, results + CSV, tunnel, final pass → **6-case eval** (~$22.50, your OK).
 
 ## Risks and Mitigations

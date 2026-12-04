@@ -28,16 +28,16 @@ describe("prompt templates", () => {
   });
 
   it("a new version is appended and becomes the only active one", async () => {
-    const v2 = await createTemplateVersion(db, { modelKey: "kling40", mode: "recorrido", template: T, notes: "más corto" });
+    const v2 = await createTemplateVersion(db, { modelKey: "kling30", mode: "recorrido", template: T, notes: "más corto" });
     expect(v2.version).toBe(2);
-    const versions = await listVersions(db, "kling40", "recorrido");
+    const versions = await listVersions(db, "kling30", "recorrido");
     expect(versions.map((v) => [v.version, v.active])).toEqual([
       [2, true],
       [1, false],
     ]);
-    expect((await getActiveTemplate(db, "kling40", "recorrido"))!.id).toBe(v2.id);
+    expect((await getActiveTemplate(db, "kling30", "recorrido"))!.id).toBe(v2.id);
     // Other modes untouched.
-    expect((await getActiveTemplate(db, "kling40", "antes_despues"))!.version).toBe(1);
+    expect((await getActiveTemplate(db, "kling30", "antes_despues"))!.version).toBe(1);
   });
 
   it("can create a draft version without activating it, then activate any version", async () => {
@@ -51,7 +51,7 @@ describe("prompt templates", () => {
   });
 
   it("rejects unknown placeholders and unknown models", async () => {
-    await expect(createTemplateVersion(db, { modelKey: "kling40", mode: "recorrido", template: `${T} {{mood}}` })).rejects.toThrow(/mood/);
+    await expect(createTemplateVersion(db, { modelKey: "kling30", mode: "recorrido", template: `${T} {{mood}}` })).rejects.toThrow(/mood/);
     await expect(createTemplateVersion(db, { modelKey: "sora", mode: "recorrido", template: T })).rejects.toThrow();
   });
 });

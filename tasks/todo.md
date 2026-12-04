@@ -44,8 +44,8 @@ Standard verification for every task: `pnpm typecheck && pnpm lint && pnpm test`
 ## Phase 2 — Pipeline on mock (no money)
 
 - [x] **T5: Model registry, duration mapping, cost estimate**
-  - `MODEL_TARGETS` (veo31-fast, kling40, seedance25, wan27, mock) with capabilities, durations, pricing, optional `altPricing`; `mapDuration()`; `estimateCost()`.
-  - Acceptance: 10 s on Veo → 8 flagged `durationMapped`; 10×4×8 s ≈ $37.50 with registry prices.
+  - `MODEL_TARGETS` (veo31-fast, kling30, seedance25, wan27, mock) with capabilities, durations, pricing, optional `altPricing`; `mapDuration()`; `estimateCost()`.
+  - Acceptance: 10 s on Veo → 8 flagged `durationMapped`; 10×4×8 s ≈ $37.50 with registry prices (≈ $46.90 after the T9/T10 price check).
   - Verify: unit tests.
   - Files: `src/server/providers/{registry,duration}.ts`, `src/server/eval/estimate.ts`, tests.
   - Size: S · Deps: T1
@@ -79,13 +79,15 @@ Standard verification for every task: `pnpm typecheck && pnpm lint && pnpm test`
 ## Phase 3 — Real providers
 
 - [ ] **T9: fal adapter (Veo 3.1 Fast) + fal storage upload** 💰
+  - Done (code + unit tests, schema + price checked via fal). Real job pending your OK.
   - Check current fal docs/schema; `prepareInputs` uploads cropped images to fal storage (URL cached per asset); map params (first+last frame, duration, audio off, aspect); queue status/result + cost parsing; fixtures.
   - Acceptance: unit tests for mapping/parsing; **after your OK**, one real job (~$1.20) completes with real cost stored.
   - Verify: tests; manual real job.
   - Files: `src/server/providers/fal/*`, fixtures, tests.
   - Size: M · Deps: T7
 
-- [ ] **T10: Higgsfield adapter (Kling 4.0, Seedance 2.5, Wan 2.7)** 💰
+- [ ] **T10: Higgsfield adapter (Kling 3.0 Pro, Seedance 2.5, Wan 2.7)** 💰
+  - Done (code + unit tests); Kling 4.0 isn't on Higgsfield → Kling 3.0 Pro. Prices from `/estimate` rate text (it returns text, not a number). Real jobs pending your OK.
   - Verify per-model fields (end frame, negative prompt, seed, audio), that fal storage URLs are accepted as inputs, auth (key id + secret), `Idempotency-Key`, status polling, `/estimate`; update registry capabilities.
   - Acceptance: unit tests per model; **after your OK**, one real job per model (~$2.55) completes with cost stored; registry prices refreshed from `/estimate`.
   - Verify: tests; manual real jobs.
@@ -135,7 +137,7 @@ Standard verification for every task: `pnpm typecheck && pnpm lint && pnpm test`
   - Size: M · Deps: T8, T14 (T9/T10 for real runs)
 
 ### ✅ Checkpoint D — Smoke test 💰
-- [ ] With your OK: 2 cases × 4 targets (~$7.50). Review results, prompts and real costs; tweak templates.
+- [ ] With your OK: 2 cases × 4 targets (~$9.40). Review results, prompts and real costs; tweak templates.
 
 ---
 

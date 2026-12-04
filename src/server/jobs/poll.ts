@@ -2,7 +2,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import { videoJob } from "@/server/db/schema";
 import { asModelKey } from "@/server/providers/registry";
-import type { ProviderMap } from "@/server/providers/types";
+import { ProviderError, type ProviderMap } from "@/server/providers/types";
 import type { Storage } from "@/server/storage/types";
 import { finalizeJob } from "./finalize";
 import type { JobRow } from "./submit";
@@ -68,6 +68,15 @@ export async function pollOnce(deps: PollDeps): Promise<PollSummary> {
       if (outcome === "finalized") summary.finalized++;
       if (outcome === "failed") summary.failed++;
     } catch (err) {
+      if (err instanceof ProviderError && !err.retryable) {
+        // Bad input, auth, or a malformed result: retrying won't help.
+        await db
+          .update(videoJob)
+          .set({ status: "failed", error: err.message, completedAt: now(), costUsd: 0, lockedUntil: null, nextPollAt: null })
+          .where(and(eq(videoJob.id, job.id), inArray(videoJob.status, PENDING)));
+        summary.failed++;
+        continue;
+      }
       summary.errors++;
       // Transient problem (network, provider 5xx): keep the job, back off, record why.
       const provider = providers[job.provider as keyof ProviderMap];

@@ -75,7 +75,7 @@ const WAN: Defaults = {
 
 export const DEFAULT_TEMPLATES: Record<string, Defaults> = {
   "veo31-fast": VEO,
-  kling40: KLING,
+  kling30: KLING,
   seedance25: SEEDANCE,
   wan27: WAN,
   mock: VEO,
